@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STREET RACING — Жарыс бөлмесі</title>
+<style>
+body{margin:0;background:#07111f;color:white;font-family:Arial;text-align:center;padding:25px}
+.panel{max-width:650px;margin:auto;background:#142640;padding:25px;border-radius:20px}
+h1{color:#ffd34e}
+#code{font-size:48px;color:#ffd34e;font-weight:bold;letter-spacing:8px}
+#qr{width:230px;height:230px;background:white;padding:10px;border-radius:12px}
+button{padding:16px 30px;background:#ffd34e;border:0;border-radius:12px;font-weight:bold;font-size:18px;cursor:pointer}
+.player{padding:12px;margin:8px;background:#203957;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="panel">
+<h1>🏁 STREET RACING</h1>
+<h2>Жарыс бөлмесі</h2>
+<p>Ойыншылар телефон камерасымен QR-кодты сканерлеп қосылады.</p>
+<div id="code">----</div>
+<img id="qr" alt="QR код">
+<h2>Қатысушылар</h2>
+<div id="players">Ойыншылар күтілуде...</div>
+<br>
+<button id="start">ЖАРЫСТЫ БАСТАУ</button>
+<p id="status">Бөлме ашылуда...</p>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket=io();
+let roomCode='';
+socket.on('connect',()=>{
+ socket.emit('host:create',{},r=>{
+  if(!r?.ok){document.getElementById('status').textContent='Бөлме ашылмады';return;}
+  roomCode=r.code;
+  document.getElementById('code').textContent=roomCode;
+  const link=location.origin+'/?room='+roomCode;
+  document.getElementById('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=230x230&data='+encodeURIComponent(link);
+  document.getElementById('status').textContent='Бөлме дайын!';
+ });
+});
+socket.on('players:update',list=>{
+ document.getElementById('players').innerHTML=list.length
+ ?list.map(p=>'<div class="player">'+p.name+' — '+p.car+'</div>').join('')
+ :'Ойыншылар күтілуде...';
+});
+document.getElementById('start').onclick=()=>{
+ socket.emit('host:start',{code:roomCode},r=>{
+  document.getElementById('status').textContent=r?.ok?'ЖАРЫС БАСТАЛДЫ!':'Алдымен ойыншы қосылсын.';
+ });
+};
+</script>
+</body>
+</html>
