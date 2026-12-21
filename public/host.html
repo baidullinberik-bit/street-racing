@@ -1,21 +1,38 @@
+
 <!DOCTYPE html>
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>STREET RACING — Жарыс бөлмесі</title>
+<title>STREET RACING</title>
 <style>
-body{margin:0;background:#07111f;color:white;font-family:Arial;text-align:center;padding:25px}
-.panel{max-width:650px;margin:auto;background:#142640;padding:25px;border-radius:20px}
+*{box-sizing:border-box}
+body{margin:0;background:#050b16;color:white;font-family:Arial;text-align:center}
+.panel{max-width:900px;margin:25px auto;background:#142640;padding:25px;border-radius:20px}
 h1{color:#ffd34e}
 #code{font-size:48px;color:#ffd34e;font-weight:bold;letter-spacing:8px}
-#qr{width:230px;height:230px;background:white;padding:10px;border-radius:12px}
+#qr{width:210px;height:210px;background:white;padding:8px;border-radius:12px}
 button{padding:16px 30px;background:#ffd34e;border:0;border-radius:12px;font-weight:bold;font-size:18px;cursor:pointer}
 .player{padding:12px;margin:8px;background:#203957;border-radius:10px}
+#race{display:none;max-width:1100px;margin:15px auto;padding:15px}
+#race h2{color:#ffd34e}
+.road{position:relative;background:linear-gradient(#182638,#25384b,#182638);border:3px solid #61748c;border-radius:12px;overflow:hidden;padding:8px 0}
+.lane{height:105px;position:relative;border-bottom:3px dashed #aab7c5;overflow:hidden}
+.lane:last-child{border:0}
+.lane:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #ffffff55}
+.car{position:absolute;z-index:2;left:0;top:8px;width:125px;height:82px;object-fit:contain;transition:left .15s linear;filter:drop-shadow(0 4px 5px #000)}
+.car.nitro{filter:drop-shadow(0 0 13px #ff8a00)}
+.flame{display:none;position:absolute;left:0;top:30px;font-size:30px;z-index:3}
+.flame.on{display:block;animation:fire .12s infinite alternate}
+@keyframes fire{from{transform:scale(.8)}to{transform:scale(1.3)}}
+.info{position:absolute;right:8px;top:5px;z-index:4;background:#07111fbb;padding:5px 9px;border-radius:7px;font-size:13px}
+#result{font-size:25px;color:#ffd34e;font-weight:bold;margin:20px}
+#status{color:#75ffc0}
+@media(max-width:600px){.panel{margin:8px;padding:12px}.lane{height:85px}.car{width:100px;height:70px}.info{font-size:10px}}
 </style>
 </head>
 <body>
-<div class="panel">
+<div class="panel" id="lobby">
 <h1>🏁 STREET RACING</h1>
 <h2>Жарыс бөлмесі</h2>
 <p>Ойыншылар телефон камерасымен QR-кодты сканерлеп қосылады.</p>
@@ -27,30 +44,118 @@ button{padding:16px 30px;background:#ffd34e;border:0;border-radius:12px;font-wei
 <button id="start">ЖАРЫСТЫ БАСТАУ</button>
 <p id="status">Бөлме ашылуда...</p>
 </div>
+
+<div id="race">
+<h1>🏁 STREET RACING</h1>
+<h2>ТҮНГІ ТАСЖОЛ — ЖАРЫС!</h2>
+<div id="clock">03:00</div>
+<div class="road" id="road"></div>
+<div id="result"></div>
+</div>
+
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket=io();
 let roomCode='';
+let racers=[];
+let raceStarted=false;
+let startTime=0;
+let animationId=0;
+
+const images={
+'nissan-gtr':'nissan-gtr.jpg',
+'toyota-supra':'toyota-supra.jpg',
+'lamborghini':'lamborghini.jpg',
+'ferrari':'ferrari.jpg',
+'bmw-m4':'bmw-m4.jpg',
+'mazda-rx7':'mazda-rx7.jpg'
+};
+
 socket.on('connect',()=>{
  socket.emit('host:create',{},r=>{
-  if(!r?.ok){document.getElementById('status').textContent='Бөлме ашылмады';return;}
+  if(!r?.ok){
+   document.getElementById('status').textContent='Бөлме ашылмады';
+   return;
+  }
   roomCode=r.code;
   document.getElementById('code').textContent=roomCode;
   const link=location.origin+'/?room='+roomCode;
-  document.getElementById('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=230x230&data='+encodeURIComponent(link);
+  document.getElementById('qr').src=
+   'https://api.qrserver.com/v1/create-qr-code/?size=230x230&data='+encodeURIComponent(link);
   document.getElementById('status').textContent='Бөлме дайын!';
  });
 });
+
 socket.on('players:update',list=>{
+ racers=list;
  document.getElementById('players').innerHTML=list.length
  ?list.map(p=>'<div class="player">'+p.name+' — '+p.car+'</div>').join('')
  :'Ойыншылар күтілуде...';
+ if(raceStarted) drawCars();
 });
+
+function drawCars(){
+ const road=document.getElementById('road');
+ road.innerHTML='';
+ racers.forEach((p,i)=>{
+  const lane=document.createElement('div');
+  lane.className='lane';
+  lane.innerHTML=
+   '<img class="car" id="car'+i+'" src="'+(images[p.car]||'nissan-gtr.jpg')+'">'+
+   '<span class="flame" id="flame'+i+'">🔥</span>'+
+   '<span class="info" id="info'+i+'">'+p.name+' · '+(p.speed||0)+' км/сағ</span>';
+  road.appendChild(lane);
+ });
+}
+
 document.getElementById('start').onclick=()=>{
  socket.emit('host:start',{code:roomCode},r=>{
-  document.getElementById('status').textContent=r?.ok?'ЖАРЫС БАСТАЛДЫ!':'Алдымен ойыншы қосылсын.';
+  document.getElementById('status').textContent=
+   r?.ok?'ЖАРЫС БАСТАЛДЫ!':'Алдымен ойыншы қосылсын.';
  });
 };
+
+socket.on('race:started',()=>{
+ raceStarted=true;
+ startTime=Date.now();
+ document.getElementById('lobby').style.display='none';
+ document.getElementById('race').style.display='block';
+ document.getElementById('result').textContent='';
+ drawCars();
+ animate();
+});
+
+function animate(){
+ if(!raceStarted)return;
+ const elapsed=(Date.now()-startTime)/1000;
+ const remain=Math.max(0,180-elapsed);
+ document.getElementById('clock').textContent=
+  String(Math.floor(remain/60)).padStart(2,'0')+':'+
+  String(Math.floor(remain%60)).padStart(2,'0');
+
+ racers.forEach((p,i)=>{
+  const car=document.getElementById('car'+i);
+  const flame=document.getElementById('flame'+i);
+  const info=document.getElementById('info'+i);
+  if(!car)return;
+  const maxDistance=16;
+  const percent=Math.max(0,Math.min(1,(p.distance||0)/maxDistance));
+  const available=Math.max(0,document.querySelector('.lane').clientWidth-145);
+  car.style.left=(percent*available)+'px';
+  car.classList.toggle('nitro',!!p.nitro);
+  flame.classList.toggle('on',!!p.nitro);
+  info.textContent=p.name+' · '+(p.speed||0)+' км/сағ';
+ });
+ animationId=requestAnimationFrame(animate);
+}
+
+socket.on('race:finished',ranking=>{
+ raceStarted=false;
+ cancelAnimationFrame(animationId);
+ const winner=ranking?.[0];
+ document.getElementById('result').textContent=
+  winner?'🏆 ЖЕҢІМПАЗ: '+winner.name+'!':'ЖАРЫС АЯҚТАЛДЫ!';
+});
 </script>
 </body>
 </html>
