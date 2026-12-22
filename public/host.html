@@ -182,13 +182,20 @@ animation-play-state:running;
 
 .info{
  position:absolute;
- right:10px;
- top:8px;
+ left:12px;
+ right:auto;
+ top:7px;
  z-index:4;
- background:#07111fdd;
+ background:linear-gradient(90deg,#07111fee,#142b46ee);
+ border:1px solid #ffd34e;
+ color:#ffffff;
  padding:7px 12px;
- border-radius:7px;
+ border-radius:8px;
  font-size:14px;
+ font-weight:bold;
+ letter-spacing:.3px;
+ box-shadow:0 2px 10px #0008;
+ pointer-events:none;
 }
 
 #result{
@@ -392,7 +399,7 @@ function updateCars(){
   )+'px';
 
   info.textContent=
-   p.name+' · '+(p.speed||0)+' км/сағ';
+   '👤 '+p.name+'  ·  '+(p.speed||0)+' км/сағ';
  });
 }
 
