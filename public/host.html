@@ -259,7 +259,7 @@ animation-play-state:running;
 <div id="race">
  <h1>🏁 STREET RACING</h1>
  <h2>ТҮНГІ ТАСЖОЛ — ЖАРЫС!</h2>
- <div id="clock">03:00</div>
+ <div id="clock">02:00</div>
  <div class="road" id="road"></div>
  <div id="result"></div>
  <div class="podium" id="podium"></div>
@@ -277,9 +277,13 @@ const backgroundMusic = new Audio('/tokyo-drift-teriyaki-boyz-music.mp3');
 backgroundMusic.loop = true;
 backgroundMusic.volume = 0.22;
 
-const victoryMusic = new Audio('/street_racing_victory_modern_edm.wav');
-victoryMusic.loop = false;
-victoryMusic.volume = 0.85;
+const startHorn = new Audio('/street-racing-start-horn.wav');
+startHorn.loop = false;
+startHorn.volume = 0.9;
+
+const engineStart = new Audio('/street-racing-engine-start-3sec.wav');
+engineStart.loop = false;
+engineStart.volume = 0.85;
 
 let roomCode='';
 let racers=[];
@@ -408,12 +412,7 @@ function updateCars(){
 
 document.getElementById('start').onclick=()=>{
  if(!roomCode)return;
-
- // Бұрынғы жеңіс әуені ойнап тұрса, тоқтату
- victoryMusic.pause();
- victoryMusic.currentTime=0;
-
- // Музыканы батырма басылған сәтте қосу — браузер рұқсаты үшін
+// Музыканы батырма басылған сәтте қосу — браузер рұқсаты үшін
  backgroundMusic.currentTime=0;
  backgroundMusic.play().catch(err=>{
   console.log('Фондық музыка қосылмады:',err);
@@ -445,6 +444,12 @@ socket.on('race:started',()=>{
  let n=3;
  overlay.textContent=n;
 
+ // Старт-сигналы фондық музыкамен қатар ойнайды.
+ startHorn.currentTime=0;
+ startHorn.play().catch(err=>{
+  console.log('Старт-сигналы қосылмады:',err);
+ });
+
  clearInterval(countdownTimer);
 
  countdownTimer=setInterval(()=>{
@@ -455,6 +460,12 @@ socket.on('race:started',()=>{
   }else{
    clearInterval(countdownTimer);
    overlay.textContent='СТАРТ!';
+
+    // Мотор үні фондық музыкамен қатар ойнайды.
+    engineStart.currentTime=0;
+    engineStart.play().catch(err=>{
+     console.log('Мотор дыбысы қосылмады:',err);
+    });
 
    document.querySelectorAll('.lane::before');
 
@@ -479,7 +490,7 @@ function animate(timestamp){
  lastFrame=timestamp;
 
  const elapsed=(Date.now()-startTime)/1000;
- const remain=Math.max(0,180-elapsed);
+ const remain=Math.max(0,120-elapsed);
 
  document.getElementById('clock').textContent=
   String(Math.floor(remain/60)).padStart(2,'0')+':'+
@@ -539,11 +550,6 @@ socket.on('race:finished',ranking=>{
 
  backgroundMusic.pause();
  backgroundMusic.currentTime=0;
-
- victoryMusic.currentTime=0;
- victoryMusic.play().catch(err=>{
-  console.log('Жеңіс әуені қосылмады:',err);
- });
  cancelAnimationFrame(animationId);
  clearInterval(countdownTimer);
 
