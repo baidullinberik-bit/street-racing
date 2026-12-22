@@ -191,11 +191,14 @@ animation-play-state:running;
  display:flex;
  align-items:center;
  gap:7px;
- background:linear-gradient(90deg,#07111fee,#142b46ee);
- border:1px solid #ffd34e;
+ background:rgba(3,9,18,.97);
+ border:2px solid #ffd34e;
  color:#ffffff;
- padding:5px 8px;
+ padding:5px 9px;
  border-radius:8px;
+ min-width:145px;
+ max-width:calc(100% - 20px);
+ box-sizing:border-box;
  font-size:12px;
  font-weight:bold;
  box-shadow:0 2px 10px #0008;
@@ -536,7 +539,9 @@ function updateCars(){
    0,lane.clientWidth-car.clientWidth-12
   );
 
-  car.style.left=(progress*maxLeft)+'px';
+  // Жарыс басталғанда көлік жолақтың ортасынан қозғалады.
+  const startLeft=maxLeft/2;
+  car.style.left=(startLeft+progress*(maxLeft-startLeft))+'px';
 
   car.style.filter=p.nitro
    ?'drop-shadow(0 0 15px #ff8500)'
@@ -544,7 +549,7 @@ function updateCars(){
 
   flame.classList.toggle('on',!!p.nitro);
   flame.style.left=Math.max(
-   0,progress*maxLeft-35
+   0,startLeft+progress*(maxLeft-startLeft)-35
   )+'px';
 
   const speed=Math.max(0,Math.min(320,Number(p.speed)||0));
