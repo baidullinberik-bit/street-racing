@@ -328,12 +328,23 @@ animation-play-state:running;
   font-weight:900;
   text-shadow:0 0 16px #ffd34e99;
 }
-#finishFlag{
+ .finish-flags{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(18px,5vw,48px);
+  margin:0 auto 8px;
+}
+.finish-flag{
   display:inline-block;
   font-size:clamp(42px,7vw,72px);
   transform-origin:15% 85%;
   animation:flagWave .65s ease-in-out infinite alternate;
   filter:drop-shadow(0 4px 8px #000);
+}
+.finish-flag:nth-child(2){
+  animation-delay:.18s;
+  transform:scaleX(-1);
 }
 #finishCar{
   width:min(320px,75%);
@@ -379,7 +390,7 @@ animation-play-state:running;
  <h2>ТҮНГІ ТАСЖОЛ — ЖАРЫС!</h2>
  <div id="clock">02:00</div>
  <div class="road" id="road"></div>
-  <div id="finishHero"><div id="finishFlag">🏁</div><h2 id="finishTitle">ЖЕҢІМПАЗ!</h2><div id="finishWinner"></div><img id="finishCar" alt="Жеңімпаздың көлігі"></div>
+  <div id="finishHero"><div class="finish-flags"><span class="finish-flag">🏁</span><span class="finish-flag">🏁</span></div><h2 id="finishTitle">ЖЕҢІМПАЗ!</h2><div id="finishWinner"></div><img id="finishCar" alt="Жеңімпаздың көлігі"></div>
  <div id="result"></div>
  <div class="podium" id="podium"></div>
  <button id="restartRace" type="button">🔄 ҚАЙТА БАСТАУ</button>
