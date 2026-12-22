@@ -26,12 +26,14 @@ body{
 }
 
 h1{color:#ffd34e}
+
 #code{
  font-size:48px;
  color:#ffd34e;
  font-weight:bold;
  letter-spacing:8px;
 }
+
 #qr{
  width:210px;
  height:210px;
@@ -39,6 +41,7 @@ h1{color:#ffd34e}
  padding:8px;
  border-radius:12px;
 }
+
 button{
  padding:16px 30px;
  background:#ffd34e;
@@ -48,12 +51,14 @@ button{
  font-size:18px;
  cursor:pointer;
 }
+
 .player{
  padding:12px;
  margin:8px;
  background:#203957;
  border-radius:10px;
 }
+
 #status{color:#75ffc0}
 
 #race{
@@ -63,13 +68,14 @@ button{
  margin:15px auto;
  padding:12px;
 }
-#race h1{margin:8px}
+
 #clock{
- font-size:30px;
+ font-size:32px;
  color:#ffd34e;
  font-weight:bold;
  margin:12px;
 }
+
 #countdown{
  display:none;
  position:fixed;
@@ -103,8 +109,10 @@ button{
   180deg,#263746,#172431,#263746
  );
 }
+
 .lane:last-child{border-bottom:0}
 
+/* ҚОЗҒАЛАТЫН ЖОЛ БЕЛГІЛЕРІ */
 .lane::before{
  content:"";
  position:absolute;
@@ -114,16 +122,22 @@ button{
  height:100%;
  background:repeating-linear-gradient(
   90deg,
-  transparent 0,
+  transparent 0px,
   transparent 100px,
   #ffffff55 100px,
   #ffffff55 145px,
   transparent 145px,
   transparent 230px
  );
- transform:translateX(var(--road-offset,0px));
+animation:roadFlow var(--road-duration,.8s) linear infinite;
+animation-play-state:running;
  z-index:1;
  pointer-events:none;
+}
+
+@keyframes roadFlow{
+ from{transform:translateX(0);}
+ to{transform:translateX(-230px);}
 }
 
 .lane::after{
@@ -145,7 +159,7 @@ button{
  height:100px;
  object-fit:contain;
  filter:drop-shadow(0 5px 5px #000);
- will-change:left;
+ transition:left .12s linear;
 }
 
 .flame{
@@ -156,13 +170,15 @@ button{
  bottom:32px;
  font-size:35px;
 }
+
 .flame.on{
  display:block;
  animation:fire .12s infinite alternate;
 }
+
 @keyframes fire{
- from{transform:scale(.8)}
- to{transform:scale(1.35)}
+ from{transform:scale(.8);}
+ to{transform:scale(1.35);}
 }
 
 .info{
@@ -182,6 +198,7 @@ button{
  font-weight:bold;
  margin:20px;
 }
+
 .podium{
  display:flex;
  justify-content:center;
@@ -190,6 +207,7 @@ button{
  flex-wrap:wrap;
  margin:20px auto;
 }
+
 .place{
  min-width:160px;
  padding:15px;
@@ -197,11 +215,13 @@ button{
  border:2px solid #526a87;
  border-radius:12px;
 }
+
 .place img{
  width:125px;
  height:75px;
  object-fit:contain;
 }
+
 .first{border-color:#ffd34e}
 
 @media(max-width:600px){
@@ -239,6 +259,7 @@ button{
 <div id="countdown">3</div>
 
 <script src="/socket.io/socket.io.js"></script>
+
 <script>
 const socket=io();
 
@@ -248,7 +269,6 @@ let raceStarted=false;
 let animationId=0;
 let startTime=0;
 let countdownTimer=null;
-let roadOffset=0;
 let lastFrame=0;
 
 const images={
@@ -271,6 +291,7 @@ socket.on('connect',()=>{
   document.getElementById('code').textContent=roomCode;
 
   const link=location.origin+'/?room='+roomCode;
+
   document.getElementById('qr').src=
    'https://api.qrserver.com/v1/create-qr-code/?size=230x230&data='+
    encodeURIComponent(link);
@@ -310,7 +331,6 @@ function drawCars(){
  racers.forEach((p,i)=>{
   const lane=document.createElement('div');
   lane.className='lane';
-  lane.dataset.index=i;
 
   const flame=document.createElement('span');
   flame.className='flame';
@@ -345,10 +365,13 @@ function updateCars(){
   const info=lane.querySelector('.info');
 
   const progress=Math.max(0,Math.min(1,
- (p.distance||0)/5
+   (p.distance||0)/16
   ));
 
-  const maxLeft=Math.max(0,lane.clientWidth-car.clientWidth-12);
+  const maxLeft=Math.max(
+   0,lane.clientWidth-car.clientWidth-12
+  );
+
   car.style.left=(progress*maxLeft)+'px';
 
   car.style.filter=p.nitro
@@ -356,9 +379,12 @@ function updateCars(){
    :'drop-shadow(0 5px 5px #000)';
 
   flame.classList.toggle('on',!!p.nitro);
-  flame.style.left=Math.max(0,progress*maxLeft-35)+'px';
+  flame.style.left=Math.max(
+   0,progress*maxLeft-35
+  )+'px';
 
-  info.textContent=p.name+' · '+(p.speed||0)+' км/сағ';
+  info.textContent=
+   p.name+' · '+(p.speed||0)+' км/сағ';
  });
 }
 
@@ -376,6 +402,7 @@ document.getElementById('start').onclick=()=>{
 socket.on('race:started',()=>{
  document.getElementById('lobby').style.display='none';
  document.getElementById('race').style.display='block';
+
  document.getElementById('result').textContent='';
  document.getElementById('podium').innerHTML='';
 
@@ -389,13 +416,18 @@ socket.on('race:started',()=>{
  overlay.textContent=n;
 
  clearInterval(countdownTimer);
+
  countdownTimer=setInterval(()=>{
   n--;
+
   if(n>0){
    overlay.textContent=n;
   }else{
    clearInterval(countdownTimer);
    overlay.textContent='СТАРТ!';
+
+   document.querySelectorAll('.lane::before');
+
    setTimeout(()=>{
     overlay.style.display='none';
    },700);
@@ -411,7 +443,9 @@ function animate(timestamp){
  if(!raceStarted)return;
 
  if(!lastFrame)lastFrame=timestamp;
- const dt=Math.min(.05,(timestamp-lastFrame)/1000);
+ const elapsedFrame=Math.min(
+  .05,(timestamp-lastFrame)/1000
+ );
  lastFrame=timestamp;
 
  const elapsed=(Date.now()-startTime)/1000;
@@ -422,15 +456,47 @@ function animate(timestamp){
   String(Math.floor(remain%60)).padStart(2,'0');
 
  let maxSpeed=0;
+
  racers.forEach(p=>{
-  maxSpeed=Math.max(maxSpeed,Number(p.speed)||0);
+  maxSpeed=Math.max(
+   maxSpeed,Number(p.speed)||0
+  );
  });
 
- roadOffset-=dt*(25+maxSpeed*1.1);
- if(roadOffset<-230)roadOffset+=230;
+ /* ДАУЫСҚА БАЙЛАНЫСТЫ ЖОЛ ҚОЗҒАЛЫСЫ */
+ const lanes=document.querySelectorAll('.lane');
+
+ const moving=maxSpeed>3;
+
+ const duration=Math.max(
+  .12,
+  .8-maxSpeed/450
+ );
+
+ lanes.forEach(lane=>{
+  const markings=lane;
+  markings.style.setProperty(
+   '--unused-speed',
+   duration+'s'
+  );
+
+  const before=window.getComputedStyle(
+   lane,'::before'
+  );
+
+  lane.style.setProperty(
+   '--road-duration',
+   duration+'s'
+  );
+
+  lane.classList.toggle('moving',moving);
+ });
 
  document.querySelectorAll('.lane').forEach(lane=>{
-  lane.style.setProperty('--road-offset',roadOffset+'px');
+  lane.style.setProperty(
+   'background-position',
+   '0 0'
+  );
  });
 
  updateCars();
@@ -440,24 +506,32 @@ function animate(timestamp){
 
 socket.on('race:finished',ranking=>{
  raceStarted=false;
+
  cancelAnimationFrame(animationId);
  clearInterval(countdownTimer);
 
  document.getElementById('countdown').style.display='none';
- document.getElementById('result').textContent='🏆 ЖАРЫС АЯҚТАЛДЫ!';
+ document.getElementById('result').textContent=
+  '🏆 ЖАРЫС АЯҚТАЛДЫ!';
 
  const podium=document.getElementById('podium');
  podium.innerHTML='';
 
  const top=(ranking||[]).slice(0,3);
+
  top.forEach((p,i)=>{
   const card=document.createElement('div');
   card.className='place '+(i===0?'first':'');
+
   const img=document.createElement('img');
   img.src=images[p.car]||images['nissan-gtr'];
 
   const heading=document.createElement('h2');
-  heading.textContent=['🥇 1-ОРЫН','🥈 2-ОРЫН','🥉 3-ОРЫН'][i];
+  heading.textContent=[
+   '🥇 1-ОРЫН',
+   '🥈 2-ОРЫН',
+   '🥉 3-ОРЫН'
+  ][i];
 
   const name=document.createElement('h3');
   name.textContent=p.name;
