@@ -5,7 +5,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STREET RACING</title>
-<style>
+<style>.lane::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 100px,
+    #ffffff55 100px,
+    #ffffff55 145px,
+    transparent 145px,
+    transparent 230px
+  );
+  animation: roadFlow 0.7s linear infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@keyframes roadFlow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-230px); }
+}</style>
 *{box-sizing:border-box}
 body{margin:0;background:#050b16;color:white;font-family:Arial;text-align:center}
 .panel{max-width:900px;margin:25px auto;background:#142640;padding:25px;border-radius:20px}
