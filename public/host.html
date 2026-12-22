@@ -185,20 +185,87 @@ animation-play-state:running;
 
 .info{
  position:absolute;
- left:12px;
- right:auto;
+ left:10px;
  top:7px;
  z-index:4;
+ display:flex;
+ align-items:center;
+ gap:7px;
  background:linear-gradient(90deg,#07111fee,#142b46ee);
  border:1px solid #ffd34e;
  color:#ffffff;
- padding:7px 12px;
+ padding:5px 8px;
  border-radius:8px;
- font-size:14px;
+ font-size:12px;
  font-weight:bold;
- letter-spacing:.3px;
  box-shadow:0 2px 10px #0008;
  pointer-events:none;
+}
+.speedometer{
+ position:relative;
+ width:48px;
+ height:48px;
+ flex:0 0 48px;
+ border:2px solid #ffd34e;
+ border-radius:50%;
+ background:radial-gradient(circle at 50% 55%,#20364c 0 48%,#07111f 50% 100%);
+ box-shadow:inset 0 0 8px #000,0 0 7px #ffd34e44;
+}
+.speedometer:before{
+ content:"";
+ position:absolute;
+ left:7px;right:7px;top:7px;bottom:7px;
+ border:2px dashed #d5e3f2;
+ border-bottom-color:transparent;
+ border-radius:50%;
+ opacity:.75;
+}
+.speed-needle{
+ position:absolute;
+ width:2px;
+ height:15px;
+ left:21px;
+ top:7px;
+ background:#ff6b35;
+ border-radius:3px;
+ transform-origin:50% 100%;
+ transform:rotate(-125deg);
+ transition:transform .16s ease-out;
+ box-shadow:0 0 5px #ff6b35;
+}
+.speed-needle:after{
+ content:"";
+ position:absolute;
+ width:6px;height:6px;
+ border-radius:50%;
+ background:#ffd34e;
+ left:-2px;bottom:-3px;
+}
+.speed-value{
+ position:absolute;
+ left:0;right:0;bottom:5px;
+ text-align:center;
+ color:#ffd34e;
+ font-size:10px;
+ line-height:1;
+ font-variant-numeric:tabular-nums;
+ text-shadow:0 0 5px #ffd34e88;
+}
+.speed-unit{
+ font-size:7px;
+ color:#d5e3f2;
+}
+.info.nitro .speedometer{
+ border-color:#ff7b22;
+ box-shadow:0 0 12px #ff7b22,inset 0 0 8px #000;
+}
+.info.nitro .speed-needle{background:#ff9a22;box-shadow:0 0 8px #ff7b22}
+.player-label{white-space:nowrap}
+@media(max-width:600px){
+ .info{font-size:10px;gap:4px;padding:3px 5px}
+ .speedometer{width:42px;height:42px;flex-basis:42px}
+ .speed-needle{left:18px;height:13px}
+ .speed-value{font-size:9px}
 }
 
 #result{
@@ -415,8 +482,19 @@ function drawCars(){
   car.src=images[p.car]||images['nissan-gtr'];
   car.alt=p.car;
 
-  const info=document.createElement('span');
+  const info=document.createElement('div');
   info.className='info';
+
+  const gauge=document.createElement('div');
+  gauge.className='speedometer';
+  gauge.innerHTML='<span class="speed-needle"></span><span class="speed-value">0<br><span class="speed-unit">км/сағ</span></span>';
+
+  const playerLabel=document.createElement('span');
+  playerLabel.className='player-label';
+  playerLabel.textContent='👤 '+p.name;
+
+  info.appendChild(gauge);
+  info.appendChild(playerLabel);
 
   lane.appendChild(flame);
   lane.appendChild(car);
@@ -457,8 +535,15 @@ function updateCars(){
    0,progress*maxLeft-35
   )+'px';
 
-  info.textContent=
-   '👤 '+p.name+'  ·  '+(p.speed||0)+' км/сағ';
+  const speed=Math.max(0,Math.min(320,Number(p.speed)||0));
+  const needle=info.querySelector('.speed-needle');
+  const value=info.querySelector('.speed-value');
+  const playerLabel=info.querySelector('.player-label');
+
+  needle.style.transform='rotate('+(-125+(speed/320)*250)+'deg)';
+  value.innerHTML=Math.round(speed)+'<br><span class="speed-unit">км/сағ</span>';
+  playerLabel.textContent='👤 '+p.name;
+  info.classList.toggle('nitro',!!p.nitro);
  });
 }
 
