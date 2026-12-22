@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="kk">
 <head>
@@ -263,6 +262,15 @@ animation-play-state:running;
 <script>
 const socket=io();
 
+// Жарыс әуендері
+const backgroundMusic = new Audio('/tokyo-drift-teriyaki-boyz-music.mp3');
+backgroundMusic.loop = true;
+backgroundMusic.volume = 0.22;
+
+const victoryMusic = new Audio('/street_racing_victory_modern_edm.wav');
+victoryMusic.loop = false;
+victoryMusic.volume = 0.85;
+
 let roomCode='';
 let racers=[];
 let raceStarted=false;
@@ -391,10 +399,22 @@ function updateCars(){
 document.getElementById('start').onclick=()=>{
  if(!roomCode)return;
 
+ // Бұрынғы жеңіс әуені ойнап тұрса, тоқтату
+ victoryMusic.pause();
+ victoryMusic.currentTime=0;
+
+ // Музыканы батырма басылған сәтте қосу — браузер рұқсаты үшін
+ backgroundMusic.currentTime=0;
+ backgroundMusic.play().catch(err=>{
+  console.log('Фондық музыка қосылмады:',err);
+ });
+
  socket.emit('host:start',{code:roomCode},r=>{
   if(!r || !r.ok){
    document.getElementById('status').textContent=
     'Алдымен ойыншы қосылсын.';
+   backgroundMusic.pause();
+   backgroundMusic.currentTime=0;
   }
  });
 };
@@ -506,9 +526,14 @@ function animate(timestamp){
 
 socket.on('race:finished',ranking=>{
  raceStarted=false;
-const victoryAudio = new Audio('/street_racing_victory_modern_edm.wav');
-victoryAudio.volume = 0.85;
-victoryAudio.play().catch(err => console.log('Audio playback:', err));
+
+ backgroundMusic.pause();
+ backgroundMusic.currentTime=0;
+
+ victoryMusic.currentTime=0;
+ victoryMusic.play().catch(err=>{
+  console.log('Жеңіс әуені қосылмады:',err);
+ });
  cancelAnimationFrame(animationId);
  clearInterval(countdownTimer);
 
