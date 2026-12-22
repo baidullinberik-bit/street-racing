@@ -506,7 +506,9 @@ function animate(timestamp){
 
 socket.on('race:finished',ranking=>{
  raceStarted=false;
-
+const victoryAudio = new Audio('/street_racing_victory_modern_edm.wav');
+victoryAudio.volume = 0.85;
+victoryAudio.play().catch(err => console.log('Audio playback:', err));
  cancelAnimationFrame(animationId);
  clearInterval(countdownTimer);
 
