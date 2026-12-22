@@ -735,8 +735,7 @@ function animate(timestamp){
 socket.on('race:finished',ranking=>{
  raceStarted=false;
 
- backgroundMusic.pause();
- backgroundMusic.currentTime=0;
+ // Жарыс аяқталса да фондық әуен жеңімпаз экранында жалғаса береді.
  cancelAnimationFrame(animationId);
  clearInterval(countdownTimer);
 
