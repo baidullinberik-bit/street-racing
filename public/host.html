@@ -382,6 +382,7 @@ animation-play-state:running;
   <div id="finishHero"><div id="finishFlag">🏁</div><h2 id="finishTitle">ЖЕҢІМПАЗ!</h2><div id="finishWinner"></div><img id="finishCar" alt="Жеңімпаздың көлігі"></div>
  <div id="result"></div>
  <div class="podium" id="podium"></div>
+ <button id="restartRace" type="button">🔄 ҚАЙТА БАСТАУ</button>
 </div>
 
 <div id="countdown">3</div>
@@ -546,6 +547,25 @@ function updateCars(){
   info.classList.toggle('nitro',!!p.nitro);
  });
 }
+
+document.getElementById('restartRace').onclick=()=>{
+  // Нәтиже экранын жауып, сол бөлмені қайта пайдалануға дайындау.
+  raceStarted=false;
+  cancelAnimationFrame(animationId);
+  clearInterval(countdownTimer);
+  backgroundMusic.pause();
+  backgroundMusic.currentTime=0;
+
+  document.getElementById('race').style.display='none';
+  document.getElementById('lobby').style.display='block';
+  document.getElementById('finishHero').classList.remove('show');
+  document.getElementById('finishHero').style.display='none';
+  document.getElementById('result').textContent='';
+  document.getElementById('podium').innerHTML='';
+  document.getElementById('clock').textContent='02:00';
+  document.getElementById('status').textContent='Қайта жарысқа дайын! Ойыншылар сол бөлмеде қалады.';
+  showPlayers();
+};
 
 document.getElementById('start').onclick=()=>{
  if(!roomCode)return;
